@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>monitor servo motor</title> 
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: aliceblue;
+            font-family: sans-serif;
+            text-align: center;
+        }
+        #valor {
+            font-size: 70px;
+        }
+        #titulo {
+            font-size: 70px;
+        }
+        button {
+            background-color: #387ad1;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-radius: 8px; 
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3); 
+            transition: all 0.2s ease;
+        }
+
+        button:hover{
+            transform: translateY(-3px);
+            box-shadow:0 0 25px #206bce(0, 198, 255, 0.7);
+            padding: 18px 45px;
+            font-size: 20px;
+        }
+
+    </style>
+</head>
+<body>
+    <h1 id="titulo">Teste de reação: </h1>
+    <h1 id="valor">--</h1>
+    <button onclick="conectar()">CONECTAR</button>
+    <script>
+    async function conectar() {
+        try {
+            const porta = await navigator.serial.requestPort();
+            await porta.open({baudRate: 9600});
+
+            
+            const btn = document.querySelector('button');
+            btn.textContent = "CONECTADO ";
+            btn.style.background = "#2ed573"; // Verde
+            btn.disabled = true; // Trava o botão para não clicar duas vezes
+
+            const leitor = porta.readable.getReader();
+            let texto = "";
+            const display = document.getElementById("valor");
+
+            while (true) {
+                const {value, done} = await leitor.read();
+                if (done) break;
+                
+                texto += new TextDecoder().decode(value);
+                const linhas = texto.split("\n");
+                texto = linhas.pop(); 
+                
+                linhas.forEach(l => {
+                    const linhaLimpa = l.trim(); 
+                    if (linhaLimpa !== "") {
+                        // REGRAS DE CORES E TAMANHOS:
+                        if (linhaLimpa === "QUEIMOU") {
+                            display.style.color = "#ff4757";
+                            display.style.fontSize = "70px";
+                            display.textContent = "QUEIMOU!";
+                        } 
+                        else if (linhaLimpa.includes("Pressione")) {
+                            display.style.color = "#f1c40f"; 
+                            display.style.fontSize = "35px"; 
+                            display.textContent = linhaLimpa;
+                        } 
+                        else if (!isNaN(linhaLimpa)) { 
+                            display.style.color = "#2ed573"; 
+                            display.style.fontSize = "90px"; 
+                            display.textContent = linhaLimpa + " ms";
+                        } 
+                        else {
+                            display.style.color = "aliceblue";
+                            display.textContent = linhaLimpa;
+                        }
+                    }
+                });   
+            }
+        } catch (erro) {
+            console.error("Erro na conexão:", erro);
+            alert("Conexão cancelada ou falhou. Tente novamente.");
+        }
+    }
+</script>   
+</body>
+</html>
