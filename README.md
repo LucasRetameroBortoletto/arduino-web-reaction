@@ -12,7 +12,6 @@ Este projeto é um sistema interativo para testar e medir o tempo de reação de
 
 ## 📸 Demonstração
 
-*(Espaço reservado para capturas de tela da interface web e do circuito físico)*
 <img width="1366" height="680" alt="image" src="https://github.com/user-attachments/assets/532a5075-3ff8-4be1-a2af-72b0f6b1b2b1" />
 <img width="1366" height="683" alt="image" src="https://github.com/user-attachments/assets/b2440c28-b691-481c-b511-b299c0d4b3af" />
 <img width="1365" height="682" alt="image" src="https://github.com/user-attachments/assets/f226a42c-b925-4633-a65a-15c0d85b6642" />
